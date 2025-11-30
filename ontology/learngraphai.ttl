@@ -1,0 +1,460 @@
+@prefix : <http://www.educacion.org/ontologia/learngraphai#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
+
+<> a owl:Ontology ;
+   dc:title "Ontología LearnGraphAI"@es ;
+   dc:description "Ontología para un asistente de aprendizaje basado en grafos de conocimiento."@es ;
+   dc:creator "LearnGraphAI Team" ;
+   owl:versionInfo "2.0" .
+
+########################
+# CLASES PRINCIPALES   #
+########################
+
+:EntidadEducativa a owl:Class ;
+    rdfs:label "Entidad educativa"@es ;
+    rdfs:comment "Clase abstracta para conceptos, temas, recursos y ejercicios."@es .
+
+:Concepto a owl:Class ;
+    rdfs:subClassOf :EntidadEducativa ;
+    rdfs:label "Concepto"@es ;
+    rdfs:comment "Unidad fundamental de conocimiento."@es .
+
+:Tema a owl:Class ;
+    rdfs:subClassOf :EntidadEducativa ;
+    rdfs:label "Tema"@es ;
+    rdfs:comment "Agrupación de conceptos relacionados."@es .
+
+:Recurso a owl:Class ;
+    rdfs:subClassOf :EntidadEducativa ;
+    rdfs:label "Recurso educativo"@es ;
+    rdfs:comment "Material de aprendizaje (video, artículo, etc.)."@es .
+
+:Ejercicio a owl:Class ;
+    rdfs:subClassOf :EntidadEducativa ;
+    rdfs:label "Ejercicio"@es ;
+    rdfs:comment "Actividad para evaluar comprensión."@es .
+
+:Estudiante a owl:Class ;
+    rdfs:label "Estudiante"@es ;
+    rdfs:comment "Usuario del sistema."@es .
+
+:RutaAprendizaje a owl:Class ;
+    rdfs:label "Ruta de aprendizaje"@es ;
+    rdfs:comment "Secuencia ordenada de conceptos para un objetivo."@es .
+
+:Evaluacion a owl:Class ;
+    rdfs:label "Evaluación"@es ;
+    rdfs:comment "Registro de evaluación de un estudiante."@es .
+
+:IntentoEjercicio a owl:Class ;
+    rdfs:label "Intento de ejercicio"@es ;
+    rdfs:comment "Registro de un intento de ejercicio por un estudiante."@es .
+
+:Nivel a owl:Class ;
+    rdfs:label "Nivel de dificultad"@es ;
+    rdfs:comment "Nivel de dominio o complejidad (básico, intermedio, avanzado)."@es .
+
+:Etiqueta a owl:Class ;
+    rdfs:label "Etiqueta"@es ;
+    rdfs:comment "Categoría o tag para clasificación."@es .
+
+########################
+# SUBCLASES            #
+########################
+
+# Subclases de Concepto
+:ConceptoBasico a owl:Class ;
+    rdfs:subClassOf :Concepto ;
+    rdfs:label "Concepto básico"@es ;
+    rdfs:comment "Concepto sin prerrequisitos."@es .
+
+:ConceptoIntermedio a owl:Class ;
+    rdfs:subClassOf :Concepto ;
+    rdfs:label "Concepto intermedio"@es ;
+    rdfs:comment "Concepto que requiere conocimientos previos."@es .
+
+:ConceptoAvanzado a owl:Class ;
+    rdfs:subClassOf :Concepto ;
+    rdfs:label "Concepto avanzado"@es ;
+    rdfs:comment "Concepto que requiere dominio de intermedios."@es .
+
+# Subclases de Recurso
+:Video a owl:Class ;
+    rdfs:subClassOf :Recurso ;
+    rdfs:label "Video"@es .
+
+:Articulo a owl:Class ;
+    rdfs:subClassOf :Recurso ;
+    rdfs:label "Artículo"@es .
+
+:Libro a owl:Class ;
+    rdfs:subClassOf :Recurso ;
+    rdfs:label "Libro"@es .
+
+:Tutorial a owl:Class ;
+    rdfs:subClassOf :Recurso ;
+    rdfs:label "Tutorial"@es .
+
+:Presentacion a owl:Class ;
+    rdfs:subClassOf :Recurso ;
+    rdfs:label "Presentación"@es .
+
+# Subclases de Ejercicio
+:EjercicioPractico a owl:Class ;
+    rdfs:subClassOf :Ejercicio ;
+    rdfs:label "Ejercicio práctico"@es .
+
+:Cuestionario a owl:Class ;
+    rdfs:subClassOf :Ejercicio ;
+    rdfs:label "Cuestionario"@es .
+
+:Proyecto a owl:Class ;
+    rdfs:subClassOf :Ejercicio ;
+    rdfs:label "Proyecto"@es .
+
+:Examen a owl:Class ;
+    rdfs:subClassOf :Ejercicio ;
+    rdfs:label "Examen"@es .
+
+###############################
+# PROPIEDADES DE OBJETO       #
+###############################
+
+# Relaciones pedagógicas
+:prerrequisitoDe a owl:ObjectProperty ;
+    rdfs:label "es prerrequisito de"@es ;
+    rdfs:domain :Concepto ;
+    rdfs:range :Concepto ;
+    rdf:type owl:TransitiveProperty ;
+    owl:inverseOf :requiere .
+
+:requiere a owl:ObjectProperty ;
+    rdfs:label "requiere"@es ;
+    rdfs:domain :Concepto ;
+    rdfs:range :Concepto ;
+    owl:inverseOf :prerrequisitoDe .
+
+:relacionadoCon a owl:ObjectProperty ;
+    rdfs:label "relacionado con"@es ;
+    rdfs:domain :Concepto ;
+    rdfs:range :Concepto ;
+    rdf:type owl:SymmetricProperty .
+
+:ejemploDe a owl:ObjectProperty ;
+    rdfs:label "es ejemplo de"@es ;
+    rdfs:domain :Recurso ;
+    rdfs:range :Concepto ;
+    owl:inverseOf :tieneEjemplo .
+
+:tieneEjemplo a owl:ObjectProperty ;
+    rdfs:label "tiene ejemplo"@es ;
+    rdfs:domain :Concepto ;
+    rdfs:range :Recurso ;
+    owl:inverseOf :ejemploDe .
+
+# Estructura de contenidos
+:perteneceATema a owl:ObjectProperty ;
+    rdfs:label "pertenece a tema"@es ;
+    rdfs:domain :Concepto ;
+    rdfs:range :Tema ;
+    owl:inverseOf :tieneConcepto .
+
+:tieneConcepto a owl:ObjectProperty ;
+    rdfs:label "tiene concepto"@es ;
+    rdfs:domain :Tema ;
+    rdfs:range :Concepto ;
+    owl:inverseOf :perteneceATema .
+
+:tieneRecurso a owl:ObjectProperty ;
+    rdfs:label "tiene recurso"@es ;
+    rdfs:domain :Concepto ;
+    rdfs:range :Recurso .
+
+:cubreConcepto a owl:ObjectProperty ;
+    rdfs:label "cubre concepto"@es ;
+    rdfs:domain :Recurso ;
+    rdfs:range :Concepto .
+
+:tieneEjercicio a owl:ObjectProperty ;
+    rdfs:label "tiene ejercicio"@es ;
+    rdfs:domain :Concepto ;
+    rdfs:range :Ejercicio .
+
+# Recomendaciones y niveles
+:recomendadoParaNivel a owl:ObjectProperty ;
+    rdfs:label "recomendado para nivel"@es ;
+    rdfs:domain :EntidadEducativa ;
+    rdfs:range :Nivel .
+
+:tieneEtiqueta a owl:ObjectProperty ;
+    rdfs:label "tiene etiqueta"@es ;
+    rdfs:domain :EntidadEducativa ;
+    rdfs:range :Etiqueta .
+
+# Progreso del estudiante
+:estudia a owl:ObjectProperty ;
+    rdfs:label "estudia"@es ;
+    rdfs:domain :Estudiante ;
+    rdfs:range :Concepto .
+
+:domina a owl:ObjectProperty ;
+    rdfs:label "domina"@es ;
+    rdfs:domain :Estudiante ;
+    rdfs:range :Concepto .
+
+:tieneRuta a owl:ObjectProperty ;
+    rdfs:label "tiene ruta"@es ;
+    rdfs:domain :Estudiante ;
+    rdfs:range :RutaAprendizaje .
+
+:incluyeConcepto a owl:ObjectProperty ;
+    rdfs:label "incluye concepto"@es ;
+    rdfs:domain :RutaAprendizaje ;
+    rdfs:range :Concepto .
+
+:siguePaso a owl:ObjectProperty ;
+    rdfs:label "sigue paso"@es ;
+    rdfs:domain :Concepto ;
+    rdfs:range :Concepto ;
+    rdfs:comment "Define orden en una ruta de aprendizaje."@es .
+
+:realizaEvaluacion a owl:ObjectProperty ;
+    rdfs:label "realiza evaluación"@es ;
+    rdfs:domain :Estudiante ;
+    rdfs:range :Evaluacion .
+
+:evaluacionDe a owl:ObjectProperty ;
+    rdfs:label "evaluación de"@es ;
+    rdfs:domain :Evaluacion ;
+    rdfs:range :Concepto .
+
+:incluyeIntento a owl:ObjectProperty ;
+    rdfs:label "incluye intento"@es ;
+    rdfs:domain :Evaluacion ;
+    rdfs:range :IntentoEjercicio .
+
+:intentoDe a owl:ObjectProperty ;
+    rdfs:label "intento de"@es ;
+    rdfs:domain :IntentoEjercicio ;
+    rdfs:range :Ejercicio .
+
+#################################
+# PROPIEDADES DE DATOS          #
+#################################
+
+# Propiedades generales
+:tieneNombre a owl:DatatypeProperty ;
+    rdfs:label "tiene nombre"@es ;
+    rdfs:domain :EntidadEducativa ;
+    rdfs:range xsd:string .
+
+:tieneDescripcion a owl:DatatypeProperty ;
+    rdfs:label "tiene descripción"@es ;
+    rdfs:domain :EntidadEducativa ;
+    rdfs:range xsd:string .
+
+:tienePalabrasClave a owl:DatatypeProperty ;
+    rdfs:label "tiene palabras clave"@es ;
+    rdfs:domain :Concepto ;
+    rdfs:range xsd:string .
+
+# Propiedades de Concepto
+:nivelDificultad a owl:DatatypeProperty ;
+    rdfs:label "nivel de dificultad"@es ;
+    rdfs:domain :Concepto ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Valores: basico, intermedio, avanzado."@es .
+
+:duracionEstimada a owl:DatatypeProperty ;
+    rdfs:label "duración estimada (horas)"@es ;
+    rdfs:domain :Concepto ;
+    rdfs:range xsd:integer .
+
+# Propiedades de Recurso
+:url a owl:DatatypeProperty ;
+    rdfs:label "URL"@es ;
+    rdfs:domain :Recurso ;
+    rdfs:range xsd:anyURI .
+
+:tipoRecurso a owl:DatatypeProperty ;
+    rdfs:label "tipo de recurso"@es ;
+    rdfs:domain :Recurso ;
+    rdfs:range xsd:string .
+
+:autor a owl:DatatypeProperty ;
+    rdfs:label "autor"@es ;
+    rdfs:domain :Recurso ;
+    rdfs:range xsd:string .
+
+:fechaPublicacion a owl:DatatypeProperty ;
+    rdfs:label "fecha de publicación"@es ;
+    rdfs:domain :Recurso ;
+    rdfs:range xsd:date .
+
+:duracionMinutos a owl:DatatypeProperty ;
+    rdfs:label "duración (minutos)"@es ;
+    rdfs:domain :Recurso ;
+    rdfs:range xsd:integer .
+
+:calificacionPromedio a owl:DatatypeProperty ;
+    rdfs:label "calificación promedio"@es ;
+    rdfs:domain :Recurso ;
+    rdfs:range xsd:float .
+
+# Propiedades de Ejercicio
+:puntajeMaximo a owl:DatatypeProperty ;
+    rdfs:label "puntaje máximo"@es ;
+    rdfs:domain :Ejercicio ;
+    rdfs:range xsd:integer .
+
+:tiempoLimite a owl:DatatypeProperty ;
+    rdfs:label "tiempo límite (minutos)"@es ;
+    rdfs:domain :Ejercicio ;
+    rdfs:range xsd:integer .
+
+:instrucciones a owl:DatatypeProperty ;
+    rdfs:label "instrucciones"@es ;
+    rdfs:domain :Ejercicio ;
+    rdfs:range xsd:string .
+
+# Propiedades de Estudiante
+:nombreEstudiante a owl:DatatypeProperty ;
+    rdfs:label "nombre"@es ;
+    rdfs:domain :Estudiante ;
+    rdfs:range xsd:string .
+
+:email a owl:DatatypeProperty ;
+    rdfs:label "email"@es ;
+    rdfs:domain :Estudiante ;
+    rdfs:range xsd:string .
+
+:nivelActual a owl:DatatypeProperty ;
+    rdfs:label "nivel actual"@es ;
+    rdfs:domain :Estudiante ;
+    rdfs:range xsd:string .
+
+:progreso a owl:DatatypeProperty ;
+    rdfs:label "progreso (%)"@es ;
+    rdfs:domain :Estudiante ;
+    rdfs:range xsd:integer .
+
+:fechaRegistro a owl:DatatypeProperty ;
+    rdfs:label "fecha de registro"@es ;
+    rdfs:domain :Estudiante ;
+    rdfs:range xsd:date .
+
+# Propiedades de Evaluación
+:puntuacion a owl:DatatypeProperty ;
+    rdfs:label "puntuación"@es ;
+    rdfs:domain :IntentoEjercicio ;
+    rdfs:range xsd:decimal .
+
+:fechaIntento a owl:DatatypeProperty ;
+    rdfs:label "fecha del intento"@es ;
+    rdfs:domain :IntentoEjercicio ;
+    rdfs:range xsd:dateTime .
+
+:aprobado a owl:DatatypeProperty ;
+    rdfs:label "aprobado"@es ;
+    rdfs:domain :IntentoEjercicio ;
+    rdfs:range xsd:boolean .
+
+:ordenEnRuta a owl:DatatypeProperty ;
+    rdfs:label "orden en ruta"@es ;
+    rdfs:domain :Concepto ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "Posición en una ruta de aprendizaje."@es .
+
+########################
+# RESTRICCIONES        #
+########################
+
+# Un concepto básico no debe tener prerrequisitos
+:ConceptoBasico rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :requiere ;
+    owl:maxCardinality 0
+] .
+
+# Un concepto debe pertenecer al menos a un tema
+:Concepto rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :perteneceATema ;
+    owl:minCardinality 1
+] .
+
+# Un ejercicio debe estar asociado al menos a un concepto
+:Ejercicio rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty [
+        owl:inverseOf :tieneEjercicio
+    ] ;
+    owl:minCardinality 1
+] .
+
+########################
+# INDIVIDUOS DE EJEMPLO
+########################
+
+# Niveles
+:NivelBasico a :Nivel ;
+    rdfs:label "Básico"@es .
+
+:NivelIntermedio a :Nivel ;
+    rdfs:label "Intermedio"@es .
+
+:NivelAvanzado a :Nivel ;
+    rdfs:label "Avanzado"@es .
+
+# Tema de ejemplo
+:CalculoDiferencial a :Tema ;
+    :tieneNombre "Cálculo Diferencial"@es ;
+    :tieneDescripcion "Estudio de límites, derivadas e integrales."@es .
+
+# Conceptos de ejemplo
+:Limites a :ConceptoBasico ;
+    :tieneNombre "Límites"@es ;
+    :tieneDescripcion "Concepto fundamental de aproximación."@es ;
+    :perteneceATema :CalculoDiferencial ;
+    :recomendadoParaNivel :NivelBasico ;
+    :duracionEstimada 5 .
+
+:Derivadas a :ConceptoIntermedio ;
+    :tieneNombre "Derivadas"@es ;
+    :tieneDescripcion "Tasa de cambio de una función."@es ;
+    :perteneceATema :CalculoDiferencial ;
+    :requiere :Limites ;
+    :recomendadoParaNivel :NivelIntermedio ;
+    :duracionEstimada 10 .
+
+# Recurso de ejemplo
+:VideoLimites a :Video ;
+    :tieneNombre "Introducción a Límites"@es ;
+    :tieneDescripcion "Explicación visual de límites."@es ;
+    :url <https://example.org/videos/limites> ;
+    :duracionMinutos 15 ;
+    :cubreConcepto :Limites ;
+    :ejemploDe :Limites ;
+    :calificacionPromedio 4.5 .
+
+# Ejercicio de ejemplo
+:EjercicioDerivadas a :EjercicioPractico ;
+    :tieneNombre "Ejercicios de Derivadas"@es ;
+    :tieneDescripcion "Problemas básicos de derivación."@es ;
+    :puntajeMaximo 100 ;
+    :tiempoLimite 30 ;
+    :tieneEjercicio :Derivadas .
+
+# Estudiante de ejemplo
+:Estudiante1 a :Estudiante ;
+    :nombreEstudiante "Ana López" ;
+    :email "ana@example.org" ;
+    :nivelActual "Intermedio" ;
+    :progreso 45 ;
+    :estudia :Derivadas ;
+    :domina :Limites .

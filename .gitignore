@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+*.log
+
+# Environment variables
+.env
+.env.local
+
+# Node modules
+node_modules/
+package-lock.json
+
+# Build outputs
+frontend/dist/
+frontend/build/
+
+# GraphDB data (si decides incluir GraphDB localmente)
+graphdb-data/
+
+# Temporary files
+*.tmp
+*.bak

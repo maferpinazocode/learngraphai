@@ -1,0 +1,91 @@
+
+# Consultas SPARQL base para LearnGraphAI
+# Prefijos
+PREFIX : <http://www.educacion.org/ontologia/learngraphai#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+### 1. Obtener todos los conceptos de un tema dado por IRI
+# Parámetro: ?tema (IRI)
+SELECT ?concepto ?nombre ?descripcion WHERE {
+  ?concepto rdf:type :Concepto ;
+            :perteneceATema ?tema ;
+            :tieneNombre ?nombre ;
+            :tieneDescripcion ?descripcion .
+}
+ORDER BY ?nombre
+
+### 2. Obtener prerrequisitos directos de un concepto
+# Parámetro: ?concepto (IRI)
+SELECT ?prerrequisito ?nombre WHERE {
+  ?concepto :requiere ?prerrequisito .
+  ?prerrequisito :tieneNombre ?nombre .
+}
+
+### 3. Obtener todos los prerrequisitos (transitivos) de un concepto
+SELECT ?prerrequisito ?nombre WHERE {
+  ?concepto :requiere+ ?prerrequisito .
+  ?prerrequisito :tieneNombre ?nombre .
+}
+
+### 4. Recursos recomendados para un concepto y nivel
+# Parámetros: ?concepto (IRI), ?nivel (IRI)
+SELECT ?recurso ?nombre ?tipo ?url WHERE {
+  ?recurso rdf:type :Recurso ;
+           :cubreConcepto ?concepto ;
+           :tieneNombre ?nombre ;
+           :tipoRecurso ?tipo ;
+           :url ?url ;
+           :recomendadoParaNivel ?nivel .
+}
+
+### 5. Ruta de aprendizaje básica para un concepto (orden en ruta)
+# Parámetro: ?conceptoObjetivo (IRI)
+SELECT ?concepto ?nombre ?orden WHERE {
+  ?concepto :tieneNombre ?nombre .
+  ?concepto :ordenEnRuta ?orden .
+  # Aquí se podría filtrar por un conjunto de conceptos asociados a una ruta específica
+}
+ORDER BY ?orden
+
+### 6. Conceptos relacionados semánticamente
+# Parámetro: ?concepto (IRI)
+SELECT ?relacionado ?nombre WHERE {
+  { ?concepto :relacionadoCon ?relacionado . }
+  UNION
+  { ?relacionado :relacionadoCon ?concepto . }
+  ?relacionado :tieneNombre ?nombre .
+  FILTER(?relacionado != ?concepto)
+}
+
+### 7. Obtener ejercicios de un concepto
+# Parámetro: ?concepto (IRI)
+SELECT ?ejercicio ?nombre ?descripcion ?puntajeMax WHERE {
+  ?concepto :tieneEjercicio ?ejercicio .
+  ?ejercicio :tieneNombre ?nombre ;
+             :tieneDescripcion ?descripcion ;
+             :puntajeMaximo ?puntajeMax .
+}
+
+### 8. Progreso de un estudiante sobre un concepto
+# Parámetro: ?estudiante (IRI), ?concepto (IRI)
+SELECT ?domina ?nivelActual ?progreso WHERE {
+  OPTIONAL { ?estudiante :domina ?concepto . BIND(true AS ?domina) }
+  OPTIONAL { ?estudiante :nivelActual ?nivelActual . }
+  OPTIONAL { ?estudiante :progreso ?progreso . }
+}
+
+### 9. Conceptos que un estudiante está estudiando
+# Parámetro: ?estudiante (IRI)
+SELECT ?concepto ?nombre WHERE {
+  ?estudiante :estudia ?concepto .
+  ?concepto :tieneNombre ?nombre .
+}
+
+### 10. Recursos más valorados para un concepto
+SELECT ?recurso ?nombre ?calificacion WHERE {
+  ?recurso :cubreConcepto ?concepto ;
+           :tieneNombre ?nombre ;
+           :calificacionPromedio ?calificacion .
+}
+ORDER BY DESC(?calificacion)
